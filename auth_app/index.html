@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Login and Signup Page</title>
+        <style>
+            body {
+                font-family: 'Times New Roman', Times, serif;
+                max-width: 400px;
+                margin: 62px auto;
+                padding: 0 16px;
+            }
+            input, button {
+                width: 100%;
+                padding: 10px;
+                margin: 6px 0;
+                box-sizing: border-box;
+                font-size: 15px;
+            }
+            .row {
+                display: flex;
+                gap: 8px;
+            }
+            pre {
+                background: #8d40ec;
+                color: #ffffff;
+                padding: 12px;
+                border-radius: 6px;
+                overflow-x: auto;
+                white-space: pre-wrap;
+            }
+        </style>
+    </head>
+    <body>
+        <h2>Login and Signup Page</h2>
+        <input id="email" type="email" placeholder="Email (min 5 chars)" />
+        <input id="password" type="password" placeholder="Password (min 10 chars)" />
+        <div class="row">
+            <button type="button" onclick="sendAuth('/signup')">Sign Up</button>
+            <button type="button" onclick="sendAuth('/login')">Login</button>
+        </div>
+        <pre id="output">Ready.</pre>
+
+        <script>
+            async function sendAuth(endpoint) {
+                const email = document.getElementById("email").value;
+                const password = document.getElementById("password").value;
+                const output = document.getElementById("output");
+                output.textContent = "Sending request...";
+
+                try {
+                    const res = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email, password })
+                    });
+
+                    const data = await res.json();
+
+                    let banner = `Status: ${res.status}`;
+                    if (endpoint === "/signup" && res.status === 201) {
+                        banner = "Successful Signup!";
+                    } else if (endpoint === "/login" && res.status === 200) {
+                        banner = "Successful Login!";
+                    } else if (!res.ok) {
+                        banner = `Failed (${res.status})`;
+                    }
+
+                    output.textContent = `${banner}\n\n` + JSON.stringify(data, null, 2);
+                } catch (err) {
+                    output.textContent = `Request error: ${err.message}`;
+                }
+            }
+        </script>
+    </body>
+</html>
